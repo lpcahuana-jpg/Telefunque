@@ -38,6 +38,24 @@ jobs:
 
       - name: Compilar APK
         run: gradle -p Telefunque assembleDebug
+        
+      - name: Corregir compatibilidad Java y Kotlin
+        run: |
+          cat >> Telefunque/app/build.gradle.kts <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
