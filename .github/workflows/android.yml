@@ -31,15 +31,7 @@ jobs:
       - name: Descomprimir proyecto
         run: unzip -o TELEFUNQUE_Proyecto_Android.zip -d .
 
-      - name: Revisar archivos
-        run: |
-          echo "ARCHIVOS DEL PROYECTO"
-          find . -name "build.gradle*" -o -name "settings.gradle*"
-
-      - name: Compilar APK
-        run: gradle -p Telefunque assembleDebug
-        
-      - name: Corregir compatibilidad Java y Kotlin
+      - name: Configurar Java y Kotlin 17
         run: |
           cat >> Telefunque/app/build.gradle.kts <<'EOF'
 
@@ -50,12 +42,25 @@ jobs:
               }
           }
 
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
+
           tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
               kotlinOptions {
                   jvmTarget = "17"
               }
           }
           EOF
+
+      - name: Verificar configuración
+        run: |
+          grep -n -A5 "compileOptions" Telefunque/app/build.gradle.kts
+          grep -n "jvmTarget" Telefunque/app/build.gradle.kts
+
+      - name: Compilar APK
+        run: gradle -p Telefunque assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
