@@ -31,6 +31,13 @@ jobs:
       - name: Descomprimir proyecto
         run: unzip -o TELEFUNQUE_Proyecto_Android.zip -d .
 
+      - name: Revisar configuración Java y Kotlin
+        run: |
+          echo "ARCHIVOS DE GRADLE"
+          find Telefunque -type f \( -name "build.gradle" -o -name "build.gradle.kts" \)
+          echo "CONFIGURACION JAVA Y KOTLIN"
+          grep -RniE 'jvmTarget|sourceCompatibility|targetCompatibility' Telefunque --include='*.gradle' --include='*.gradle.kts' || true
+
       - name: Compilar APK
         run: gradle -p Telefunque assembleDebug
 
