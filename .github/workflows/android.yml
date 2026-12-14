@@ -38,6 +38,11 @@ jobs:
           echo "CONFIGURACION JAVA Y KOTLIN"
           grep -RniE 'jvmTarget|sourceCompatibility|targetCompatibility' Telefunque --include='*.gradle' --include='*.gradle.kts' || true
 
+      - name: Corregir compatibilidad Java y Kotlin
+        run: |
+          sed -i 's/jvmTarget = "17"/jvmTarget = "1.8"/g' Telefunque/app/build.gradle.kts
+          sed -i 's/JVM_17/JVM_1_8/g' Telefunque/app/build.gradle.kts
+
       - name: Compilar APK
         run: gradle -p Telefunque assembleDebug
 
