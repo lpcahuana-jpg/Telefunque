@@ -67,3 +67,11 @@ jobs:
         with:
           name: TELEFUNQUE-APK
           path: Telefunque/app/build/outputs/apk/debug/app-debug.apk
+
+
+      - name: Guardar código fuente para revisión
+        uses: actions/upload-artifact@v4
+        with:
+          name: TELEFUNQUE-FUENTE
+          path: Telefunque/
+          retention-days: 7
