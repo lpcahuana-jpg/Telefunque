@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun GameApp(saved: String, store: (String) -> Unit) {
     var page by remember { mutableStateOf("home") }
+    var savedDraft by remember { mutableStateOf(saved) }
     var playerCount by remember { mutableIntStateOf(4) }
     var names by remember { mutableStateOf(List(4) { "" }) }
     var scores by remember { mutableStateOf(List(4) { List(9) { "" } }) }
@@ -66,12 +67,13 @@ private fun GameApp(saved: String, store: (String) -> Unit) {
             scores.getOrNull(index).orEmpty().forEach(playerScores::put)
             players.put(JSONObject().put("name", name).put("scores", playerScores))
         }
-        store(JSONObject().put("players", players).toString())
+        savedDraft = JSONObject().put("players", players).toString()
+        store(savedDraft)
     }
 
     fun resumeGame() {
         try {
-            val players = JSONObject(saved).getJSONArray("players")
+            val players = JSONObject(savedDraft).getJSONArray("players")
             playerCount = players.length().coerceIn(2, 10)
             names = (0 until playerCount).map { players.getJSONObject(it).optString("name") }
             scores = (0 until playerCount).map { index ->
@@ -135,7 +137,7 @@ private fun GameApp(saved: String, store: (String) -> Unit) {
                             persist()
                             page = "setup"
                         }
-                        if (saved.isNotBlank()) {
+                        if (savedDraft.isNotBlank()) {
                             Spacer(Modifier.height(10.dp))
                             OutlinedButton(
                                 onClick = { resumeGame() },
@@ -289,6 +291,7 @@ private fun GameApp(saved: String, store: (String) -> Unit) {
                             }
                         }
                         ActionButton("FINALIZAR Y LIMPIAR PARTIDA") {
+                            savedDraft = ""
                             store("")
                             names = List(4) { "" }
                             scores = List(4) { List(9) { "" } }
